@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQLForge LiveOps - Real-time API → SQL Server → Practice like a pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1f3a 0%, #0f1419 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            color: #4ade80;
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #9ca3af;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: #1a1f3a;
+            border: 2px solid #2d3748;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #e0e0e0;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #2d3748;
+            border-color: #4ade80;
+        }
+
+        .tab.active {
+            background: #4ade80;
+            color: #0a0e27;
+            border-color: #4ade80;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: #1a1f3a;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            color: #4ade80;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .status-card {
+            background: #0f1419;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4ade80;
+        }
+
+        .status-card h3 {
+            color: #9ca3af;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .status-card .value {
+            color: #4ade80;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #4ade80;
+            color: #0a0e27;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #22c55e;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #2d3748;
+            color: #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #374151;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #2d3748;
+        }
+
+        th {
+            background: #0f1419;
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #0f1419;
+        }
+
+        .sql-editor {
+            width: 100%;
+            min-height: 200px;
+            background: #0f1419;
+            color: #e0e0e0;
+            border: 2px solid #2d3748;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .sql-editor:focus {
+            outline: none;
+            border-color: #4ade80;
+        }
+
+        .results-table {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .error {
+            background: #7f1d1d;
+            color: #fca5a5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .success {
+            background: #14532d;
+            color: #86efac;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #9ca3af;
+        }
+
+        .task-card {
+            background: #0f1419;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4ade80;
+        }
+
+        .task-card h3 {
+            color: #4ade80;
+            margin-bottom: 10px;
+        }
+
+        .task-card .level {
+            display: inline-block;
+            background: #2d3748;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            padding: 8px 12px;
+            background: #0f1419;
+            border: 2px solid #2d3748;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4ade80;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SQLForge LiveOps</h1>
+            <p>Real-time API → SQL Server → Practice like a pro</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('monitor')">📊 Live Monitor</div>
+            <div class="tab" onclick="switchTab('explorer')">🔍 Data Explorer</div>
+            <div class="tab" onclick="switchTab('logs')">📋 Logs & Errors</div>
+            <div class="tab" onclick="switchTab('practice')">💻 SQL Practice</div>
+            <div class="tab" onclick="switchTab('admin')">⚙️ Admin</div>
+        </div>
+
+        <!-- Live Monitor Tab -->
+        <div id="monitor" class="tab-content active">
+            <div class="card">
+                <h2>Ingestion Status</h2>
+                <div class="status-grid" id="statusGrid">
+                    <div class="status-card">
+                        <h3>Last Run</h3>
+                        <div class="value" id="lastRun">-</div>
+                    </div>
+                    <div class="status-card">
+                        <h3>Status</h3>
+                        <div class="value" id="runStatus">-</div>
+                    </div>
+                    <div class="status-card">
+                        <h3>Rows Fetched</h3>
+                        <div class="value" id="rowsFetched">0</div>
+                    </div>
+                    <div class="status-card">
+                        <h3>Rows Inserted</h3>
+                        <div class="value" id="rowsInserted">0</div>
+                    </div>
+                </div>
+                <button class="btn" onclick="refreshStatus()">🔄 Refresh</button>
+            </div>
+            <div class="card">
+                <h2>Endpoint Details</h2>
+                <div id="endpointDetails"></div>
+            </div>
+        </div>
+
+        <!-- Data Explorer Tab -->
+        <div id="explorer" class="tab-content">
+            <div class="card">
+                <h2>Data Explorer</h2>
+                <div class="filter-group">
+                    <select id="tableSelect" onchange="loadTableData()">
+                        <option value="customers">Customers</option>
+                        <option value="products">Products</option>
+                        <option value="orders">Orders</option>
+                    </select>
+                    <input type="number" id="limitInput" placeholder="Limit" value="100" onchange="loadTableData()">
+                    <button class="btn" onclick="loadTableData()">Load Data</button>
+                </div>
+                <div id="tableData"></div>
+            </div>
+        </div>
+
+        <!-- Logs Tab -->
+        <div id="logs" class="tab-content">
+            <div class="card">
+                <h2>Ingestion Logs</h2>
+                <button class="btn" onclick="loadLogs()">🔄 Refresh Logs</button>
+                <div id="logsData"></div>
+            </div>
+        </div>
+
+        <!-- SQL Practice Tab -->
+        <div id="practice" class="tab-content">
+            <div class="card">
+                <h2>SQL Practice Arena</h2>
+                <div class="filter-group">
+                    <select id="levelSelect" onchange="loadTasks()">
+                        <option value="">All Levels</option>
+                        <option value="1">Level 1: Basics</option>
+                        <option value="2">Level 2: JOINs</option>
+                        <option value="3">Level 3: Window Functions</option>
+                        <option value="4">Level 4: Subqueries</option>
+                        <option value="5">Level 5: Advanced</option>
+                    </select>
+                    <button class="btn" onclick="loadTasks()">🔄 Refresh Tasks</button>
+                </div>
+                <div id="tasksList"></div>
+            </div>
+            <div class="card">
+                <h2>SQL Editor</h2>
+                <textarea id="sqlEditor" class="sql-editor" placeholder="SELECT * FROM sandbox.Customers LIMIT 10;"></textarea>
+                <div style="margin-top: 10px;">
+                    <button class="btn" onclick="executeSQL()">▶️ Run Query</button>
+                    <button class="btn btn-secondary" onclick="resetSandbox()">🔄 Reset Sandbox</button>
+                </div>
+                <div id="sqlResults"></div>
+            </div>
+        </div>
+
+        <!-- Admin Tab -->
+        <div id="admin" class="tab-content">
+            <div class="card">
+                <h2>Admin Controls</h2>
+                <div style="margin-bottom: 15px;">
+                    <button class="btn" onclick="triggerIngestion()">🚀 Trigger Ingestion</button>
+                    <button class="btn btn-secondary" onclick="refreshSandbox()">🔄 Refresh Sandbox</button>
+                </div>
+                <div id="adminStatus"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'monitor') refreshStatus();
+            if (tabName === 'explorer') loadTableData();
+            if (tabName === 'logs') loadLogs();
+            if (tabName === 'practice') loadTasks();
+        }
+
+        async function refreshStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/ingest/status`);
+                const data = await response.json();
+                
+                if (data.latest_run) {
+                    document.getElementById('lastRun').textContent = new Date(data.latest_run.run_start_time).toLocaleString();
+                    document.getElementById('runStatus').textContent = data.latest_run.status;
+                    document.getElementById('rowsFetched').textContent = data.latest_run.total_rows_fetched.toLocaleString();
+                    document.getElementById('rowsInserted').textContent = data.latest_run.total_rows_inserted.toLocaleString();
+                }
+                
+                let detailsHtml = '<table><tr><th>Source</th><th>Endpoint</th><th>Status</th><th>Fetched</th><th>Inserted</th></tr>';
+                data.endpoint_details.forEach(detail => {
+                    detailsHtml += `<tr>
+                        <td>${detail.source_system}</td>
+                        <td>${detail.endpoint}</td>
+                        <td>${detail.status}</td>
+                        <td>${detail.rows_fetched}</td>
+                        <td>${detail.rows_inserted}</td>
+                    </tr>`;
+                });
+                detailsHtml += '</table>';
+                document.getElementById('endpointDetails').innerHTML = detailsHtml;
+            } catch (error) {
+                console.error('Error loading status:', error);
+            }
+        }
+
+        async function loadTableData() {
+            const table = document.getElementById('tableSelect').value;
+            const limit = document.getElementById('limitInput').value || 100;
+            
+            // Show loading state
+            document.getElementById('tableData').innerHTML = '<div class="loading">Loading data...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/${table}?limit=${limit}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                // Check if data is valid array
+                if (!Array.isArray(data)) {
+                    document.getElementById('tableData').innerHTML = 
+                        '<div class="error">Error: Invalid response format. Expected array.</div>';
+                    return;
+                }
+                
+                if (data.length === 0) {
+                    document.getElementById('tableData').innerHTML = 
+                        '<p style="padding: 20px; color: #9ca3af;">No data available. Try triggering ingestion from Admin tab.</p>';
+                    return;
+                }
+                
+                // Safely get keys from first row
+                const firstRow = data[0];
+                if (!firstRow || typeof firstRow !== 'object') {
+                    document.getElementById('tableData').innerHTML = 
+                        '<div class="error">Error: Invalid data structure.</div>';
+                    return;
+                }
+                
+                const keys = Object.keys(firstRow);
+                if (keys.length === 0) {
+                    document.getElementById('tableData').innerHTML = 
+                        '<p style="padding: 20px; color: #9ca3af;">No columns found in data.</p>';
+                    return;
+                }
+                
+                let html = '<table><tr>';
+                keys.forEach(key => {
+                    html += `<th>${key}</th>`;
+                });
+                html += '</tr>';
+                
+                data.forEach(row => {
+                    html += '<tr>';
+                    keys.forEach(key => {
+                        const value = row[key];
+                        // Handle null, undefined, and format dates
+                        let displayValue = '';
+                        if (value === null || value === undefined) {
+                            displayValue = '<em style="color: #6b7280;">null</em>';
+                        } else if (typeof value === 'object' && value !== null) {
+                            displayValue = JSON.stringify(value);
+                        } else {
+                            displayValue = String(value);
+                        }
+                        html += `<td>${displayValue}</td>`;
+                    });
+                    html += '</tr>';
+                });
+                html += '</table>';
+                document.getElementById('tableData').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading table data:', error);
+                document.getElementById('tableData').innerHTML = 
+                    `<div class="error">Error: ${error.message}<br><small>Make sure the backend server is running at ${API_BASE}</small></div>`;
+            }
+        }
+
+        async function loadLogs() {
+            try {
+                const response = await fetch(`${API_BASE}/logs?limit=50`);
+                const data = await response.json();
+                
+                let html = '<table><tr><th>Time</th><th>Source</th><th>Endpoint</th><th>Status</th><th>Fetched</th><th>Inserted</th></tr>';
+                data.forEach(log => {
+                    html += `<tr>
+                        <td>${new Date(log.timestamp).toLocaleString()}</td>
+                        <td>${log.source_system}</td>
+                        <td>${log.endpoint}</td>
+                        <td>${log.status}</td>
+                        <td>${log.rows_fetched}</td>
+                        <td>${log.rows_inserted}</td>
+                    </tr>`;
+                });
+                html += '</table>';
+                document.getElementById('logsData').innerHTML = html;
+            } catch (error) {
+                document.getElementById('logsData').innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function loadTasks() {
+            const level = document.getElementById('levelSelect').value;
+            const url = level ? `${API_BASE}/practice/tasks?level=${level}` : `${API_BASE}/practice/tasks`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                let html = '';
+                data.forEach(task => {
+                    html += `<div class="task-card">
+                        <span class="level">Level ${task.level}</span>
+                        <h3>${task.title}</h3>
+                        <p>${task.description}</p>
+                        <p><strong>Scenario:</strong> ${task.scenario}</p>
+                        <p><strong>Required Columns:</strong> ${task.required_columns.join(', ')}</p>
+                        ${task.hint ? `<p><strong>Hint:</strong> ${task.hint}</p>` : ''}
+                    </div>`;
+                });
+                document.getElementById('tasksList').innerHTML = html;
+            } catch (error) {
+                document.getElementById('tasksList').innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function executeSQL() {
+            const query = document.getElementById('sqlEditor').value;
+            if (!query.trim()) {
+                alert('Please enter a SQL query');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/practice/submit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+                const result = await response.json();
+                
+                let html = '';
+                if (result.success) {
+                    html += `<div class="success">
+                        Query executed successfully in ${result.execution_time_ms}ms. 
+                        Returned ${result.rows_returned} rows.
+                    </div>`;
+                    
+                    if (result.data.length > 0) {
+                        const keys = Object.keys(result.data[0]);
+                        html += '<div class="results-table"><table><tr>';
+                        keys.forEach(key => html += `<th>${key}</th>`);
+                        html += '</tr>';
+                        result.data.forEach(row => {
+                            html += '<tr>';
+                            keys.forEach(key => {
+                                const value = row[key] || '';
+                                html += `<td>${value}</td>`;
+                            });
+                            html += '</tr>';
+                        });
+                        html += '</table></div>';
+                    }
+                } else {
+                    html += `<div class="error">Error: ${result.error_message}</div>`;
+                }
+                document.getElementById('sqlResults').innerHTML = html;
+            } catch (error) {
+                document.getElementById('sqlResults').innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function triggerIngestion() {
+            try {
+                const response = await fetch(`${API_BASE}/ingest/run`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Admin-Key': prompt('Enter admin key (if required):') || ''
+                    },
+                    body: JSON.stringify({ sources: null, force_refresh: false })
+                });
+                const result = await response.json();
+                document.getElementById('adminStatus').innerHTML = 
+                    `<div class="success">Ingestion started. Run ID: ${result.run_id}</div>`;
+            } catch (error) {
+                document.getElementById('adminStatus').innerHTML = 
+                    `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function resetSandbox() {
+            if (!confirm('Reset sandbox tables? This will refresh data from curated tables.')) return;
+            try {
+                const adminKey = prompt('Enter admin key (if required):') || '';
+                const response = await fetch(`${API_BASE}/admin/sandbox/refresh`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Admin-Key': adminKey
+                    }
+                });
+                if (response.ok) {
+                    document.getElementById('sqlResults').innerHTML = 
+                        '<div class="success">Sandbox tables refreshed successfully!</div>';
+                } else {
+                    throw new Error('Failed to refresh sandbox');
+                }
+            } catch (error) {
+                document.getElementById('sqlResults').innerHTML = 
+                    `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function refreshSandbox() {
+            await resetSandbox();
+        }
+
+        // Auto-refresh status every 30 seconds
+        setInterval(refreshStatus, 30000);
+        
+        // Initial load
+        refreshStatus();
+        loadTasks();
+    </script>
+</body>
+</html>
+
